@@ -64,12 +64,12 @@ def clean(s):
         return None
 
 
-def run_batch(jobs, timeout=300):
+def run_batch(jobs, timeout=300, runner=RUNNER):
     """jobs: [{code, sim?}] -> [(result, error)]"""
     name = "rlvr-" + uuid.uuid4().hex[:10]
     cmd = ["docker", "run", "--rm", "-i", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:size=16m", "--cap-drop", "ALL",
            "--security-opt", "no-new-privileges", "--user", "65534:65534", "--memory", "768m", "--pids-limit", "64", "--cpus", "2",
-           "python:3.12-slim", "python", "-I", "-c", RUNNER]
+           "python:3.12-slim", "python", "-I", "-c", runner]
     try:
         p = subprocess.run(cmd, input=json.dumps(jobs), capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
