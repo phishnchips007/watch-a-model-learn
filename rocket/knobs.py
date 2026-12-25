@@ -14,4 +14,4 @@ def reward(result):
 
 def choose(train, step, done, q, seen):
     """Which practice flights to use at this step. done runs from 0 to 1 as the time is used up. seen maps a flight's index to its past average rewards."""
-    return q.sample(range(48, 72), 1) + q.sample(range(72, 96), 2) + q.sample(range(48), 1)      # 0-47 full flights, 48-71 gentle, 72-95 medium
+    return q.sample(range(72, 96), 2) + q.sample(range(48), 2)      # 0-47 full flights, 48-71 gentle, 72-95 medium
