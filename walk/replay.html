@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Creature race</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600&display=swap">
+<style>
+:root{--bg:#f4edf3;--ink:#24122e;--mid:#6b5475;--stain:#a81c82}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;padding:28px clamp(16px,4vw,48px)}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;font-weight:600;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 14px;color:var(--mid);max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:10px}
+button{font:inherit;color:var(--mid);background:none;border:0;border-bottom:2px solid transparent;min-height:44px;padding:0;cursor:pointer}
+button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--stain)}
+:focus-visible{outline:3px solid var(--stain);outline-offset:2px}
+canvas{display:block;width:100%;height:clamp(420px,66vh,640px)}
+</style></head><body>
+<h1>Same body, three brains</h1>
+<p>Ten seconds of walking. The top two are real answers from the untrained model. The bottom one is the best simple gait found by random search, showing what the body can do.</p>
+<nav id="nav"></nav><canvas id="c" role="img" aria-label="Three copies of a creature racing to the right"></canvas>
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),names=['Untrained, typical','Untrained, best of 10','Best known gait'];
+let pick=0,t0=performance.now(),W,H;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};
+const mix=(v)=>{const a=[222,200,226],b=[168,28,130],e=[77,17,96];v=Math.min(1,Math.max(0,v));const p=v<.5?a:b,q=v<.5?b:e,f=v<.5?v*2:v*2-1;return`rgb(${p.map((n,i)=>Math.round(n+(q[i]-n)*f))})`};
+const menu=()=>{$('nav').innerHTML=D.map((d,i)=>`<button data-i="${i}" aria-pressed="${i===pick}">${d.kind==='worm'?`Worm, ${d.n} parts`:`${d.n} legs`}</button>`).join('')};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.i;t0=performance.now();menu()}};
+function creature(d,f,rest,P,k){
+ const n=2*(d.kind==='worm'?d.n+1:d.n+1),pt=i=>P(f[2*i],f[2*i+1]),len=(q,a)=>Math.hypot(q[2*a[0]]-q[2*a[1]],q[2*a[0]+1]-q[2*a[1]+1]);
+ x.lineCap=x.lineJoin='round';
+ if(d.kind!=='worm')d.M.forEach(m=>{const v=.5-(len(f,m)/len(rest,m)-1)/.5,a=pt(m[0]),b=pt(m[1]);x.strokeStyle=mix(v);x.lineWidth=k*(.07+.09*Math.max(0,v));x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()});
+ const top=[],bot=[];for(let i=0;i<n;i+=2){bot.push(pt(i));top.push(pt(i+1))}
+ const ring=[...bot,...top.reverse()];x.fillStyle='#24122e';x.strokeStyle='#24122e';x.lineWidth=k*.2;x.beginPath();ring.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fill();x.stroke();
+ if(d.kind==='worm')d.M.forEach(m=>{const v=.5-(len(f,m)/len(rest,m)-1)/.5,a=pt(m[0]),b=pt(m[1]);x.strokeStyle=mix(v);x.lineWidth=k*.09;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()});
+ else d.M.forEach((m,i)=>{if(i%2)return;const p=pt(m[1]);x.fillStyle='#24122e';x.beginPath();x.arc(p[0],p[1],k*.1,0,7);x.fill()});
+ const h=pt(n-1),g=pt(n-3),q=pt(n-2),ex=h[0]+(g[0]-h[0])*.16+(q[0]-h[0])*.3,ey=h[1]+(g[1]-h[1])*.16+(q[1]-h[1])*.3;x.fillStyle='#fffafd';x.beginPath();x.arc(ex,ey,k*.1,0,7);x.fill();x.fillStyle='#a81c82';x.beginPath();x.arc(ex+k*.035,ey,k*.05,0,7);x.fill()}
+function draw(now){
+ const d=D[pick],s=calm?299:Math.min(299,((now-t0)/1000%12)*30|0),far=Math.max(...d.runs.map(r=>r.d))+Math.max(...d.runs[0].f[0].filter((_,i)=>!(i%2)))+1.5,k=W/(far+1.5),lane=H/3;x.clearRect(0,0,W,H);
+ d.runs.forEach((r,i)=>{const y=lane*(i+1)-34,P=(a,b)=>[(a+1.2)*k,y-b*k],f=r.f[s];
+  x.fillStyle='#e6d6e7';x.fillRect(0,y,W,30);x.fillStyle='#6b5475';x.font='14px "Familjen Grotesk",sans-serif';x.textAlign='center';for(let m=0;m<far;m+=k>60?1:k>25?2:5){const q=P(m,0);x.fillRect(q[0]-.5,y,1,6);x.fillText(m+' m',q[0],y+22)}
+  creature(d,f,r.f[0],P,k);const mid=q=>q.filter((_,j)=>!(j%2)).reduce((a,b)=>a+b)/(q.length/2);
+  x.textAlign='left';x.fillStyle='#24122e';x.font='600 17px "Familjen Grotesk",sans-serif';const mv=mid(f)-mid(r.f[0]);x.fillText(names[i],0,lane*i+22);x.font='17px "Familjen Grotesk",sans-serif';x.textAlign='right';x.fillText((Math.abs(mv)<.05?0:mv).toFixed(1)+' m',W,lane*i+22)});
+ if(!window.frozen)requestAnimationFrame(draw)}
+window.show=(i,sec)=>{window.frozen=1;pick=i;t0=0;menu();draw(sec*1000)};
+new ResizeObserver(size).observe(c);size();menu();requestAnimationFrame(draw);
+}</script></body></html>
