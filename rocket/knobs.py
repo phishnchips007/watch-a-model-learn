@@ -1,7 +1,7 @@
 """The ONLY file the research agent may edit. Everything here changes how the model trains, never how it is judged."""
 
 BODIES, GROUP = 4, 16       # flights per step, answers per flight. Training time is fixed, so bigger steps mean fewer of them
-RATE = 5e-5                 # how big each change to the weights is
+RATE = 1.5e-4               # how big each change to the weights is
 HEAT = 0.8                  # how varied the practice answers are
 LEASH = 0.03                # cost of drifting from the original model
 MEMORY, NEAR = 4, 0.05      # past answers each group also competes with, and how close to the best they must be
