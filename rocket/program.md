@@ -27,7 +27,7 @@ Each difference was agreed with the person running the project. Ask before addin
 - Runs last 10 minutes instead of 5, with a 20-minute limit.
 - Runs build on the best version so far instead of starting from scratch.
 - Easier practice flights are available, because a model that never lands has no landings to learn from.
-- A win has to happen twice.
+- A win has to happen twice. The next experiments then build on the stronger of the two runs. (Up to experiment 13 they built on the weaker one.)
 - A sealed exam decides the final result.
 
 ## Experiments
@@ -88,7 +88,7 @@ Repeat forever:
 6. Add one row for the experiment to `rocket/results.tsv` once its result is final.
 7. If the score is equal or lower, log it and reset to the commit before it.
 8. If the score went up, **double-check it**: run `rocket/lab.py again`, which repeats the training with different luck. Once is luck, twice is skill. Keep the change only if both runs beat the best score.
-9. For a win, log the lower of the two scores, keep the commit, and run `rocket/lab.py crown RUN` with the lower-scoring run, so the score to beat isn't flattered.
+9. For a win, log the higher of the two scores, keep the commit, and run `rocket/lab.py crown RUN` with the higher-scoring run. The next experiments build on it and have to beat its score. Put both scores in the description.
 
 **Time limit:** stop a run that passes 20 minutes and log it as a failure.
 
