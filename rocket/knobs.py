@@ -9,7 +9,7 @@ MEMORY, NEAR = 4, 0.05      # past answers each group also competes with, and ho
 
 def reward(result):
     """Practice reward for one program, from the locked result: crashed, score, landed, and how each launch ended."""
-    return result["score"]
+    return result["score"] + result["landed"]      # a landing pays twice, so a sure near miss is no longer the safe choice
 
 
 def choose(train, step, done, q, seen):
