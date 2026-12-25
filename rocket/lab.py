@@ -6,8 +6,7 @@
 
 The routine around it (change, commit, run, log, keep or discard) is in rocket/program.md, which follows
 karpathy/autoresearch. A run starts from the best version so far
-(runs/rocket/best.json), or from the original model if there is none, and remembers the best practice programs from
-every finished run, kept or discarded. The score comes from 24 development flights,
+(runs/rocket/best.json), or from the original model if there is none. The score comes from 24 development flights,
 8 answers each. The 100 exam flights can't be reached from here.
 """
 import importlib, json, random, sys, time
@@ -62,16 +61,6 @@ def best_so_far():
     f = OUT / "best.json"; return json.load(open(f)) if f.exists() else None
 
 
-def remember(again):
-    """Every practice program from every finished run, with its locked result. Only practice flights are in there, never test flights.
-    A repeat leaves out its own first try (same knobs, same starting version), so the second win is independent."""
-    same = (HERE / "knobs.py").read_text(); base = (best_so_far() or {}).get("run"); found = {}
-    for d in sorted(d.parent for d in OUT.glob("*/run.json")):
-        if again and (d / "knobs.py").read_text() == same and json.load(open(d / "run.json"))["builds_on"] == base: continue
-        for line in open(d / "answers.jsonl"): a = json.loads(line); found[a["flight"], a["code"]] = {k: a[k] for k in ("crashed", "score", "landed", "ends", "error")}
-    return [(i, code, r) for (i, code), r in found.items()]
-
-
 def practise(L, K, train, out, luck, memory):
     """memory: past programs with their locked results, so they can be graded again if the practice reward has changed."""
     began = time.time(); k = 0; q = random.Random(luck); L.mx.random.seed(5 + luck); best, seen, kept = {}, {}, {}
@@ -102,8 +91,8 @@ def crown(name):
 
 def main(again):
     K = importlib.import_module("knobs"); check_lock(); began = time.time(); out = OUT / time.strftime("%m%d-%H%M%S"); out.mkdir(parents=True); (out / "knobs.py").write_text((HERE / "knobs.py").read_text())
-    S = sets(); L = Pilot(K); old = best_so_far(); before = old["steps"] if old else 0; memory = remember(again)
-    if old: L.model.load_weights(str(OUT / old["run"] / "weights.safetensors"), strict=False)
+    S = sets(); L = Pilot(K); old = best_so_far(); before = old["steps"] if old else 0; memory = []
+    if old: L.model.load_weights(str(OUT / old["run"] / "weights.safetensors"), strict=False); memory = json.load(open(OUT / old["run"] / "memory.json"))
     steps, trained = practise(L, K, S["train"], out, 1 + before + (1000 if again else 0), memory); json.dump(dict(builds_on=old and old["run"], again=again, steps=steps, total_steps=before + steps), open(out / "run.json", "w")); L.save(out / "weights.safetensors"); rows = test(L, S["dev"]); json.dump(rows, open(out / "test.json", "w")); check_lock(); s = summary(rows)
     print("---"); show = lambda k, v: print(f"{k + ':':18s}{v}")
     show("score", f"{s['score']:.6f}"); show("landed_percent", f"{s['landed']:.2f}"); show("crashed_percent", f"{s['crashed']:.1f}"); show("programs", s["programs"])

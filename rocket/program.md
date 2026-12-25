@@ -25,10 +25,9 @@ Each difference was agreed with the person running the project. Ask before addin
 
 - The agent edits `rocket/knobs.py`, and the model itself can't be swapped.
 - Runs last 10 minutes instead of 5, with a 20-minute limit.
-- Runs build on the best version so far instead of starting from scratch.
+- Runs build on the best version so far instead of starting from scratch. They also remember the practice programs that version remembered. (Experiments 64 to 72 remembered the best programs from every run instead. None of them won, so it was undone.)
 - Easier practice flights are available, because a model that never lands has no landings to learn from.
 - A win has to happen twice. The next experiments then build on the stronger of the two runs. (Up to experiment 13 they built on the weaker one.)
-- Every run starts with the best practice programs from all finished runs, including discarded ones. A repeat leaves out its own first try, so the second win stays independent. (Up to experiment 63 a run only remembered what the best version did.)
 - A sealed exam decides the final result.
 
 ## Experiments
