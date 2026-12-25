@@ -28,6 +28,7 @@ Each difference was agreed with the person running the project. Ask before addin
 - Runs build on the best version so far instead of starting from scratch.
 - Easier practice flights are available, because a model that never lands has no landings to learn from.
 - A win has to happen twice. The next experiments then build on the stronger of the two runs. (Up to experiment 13 they built on the weaker one.)
+- Every run starts with the best practice programs from all finished runs, including discarded ones. A repeat leaves out its own first try, so the second win stays independent. (Up to experiment 63 a run only remembered what the best version did.)
 - A sealed exam decides the final result.
 
 ## Experiments
