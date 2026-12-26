@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Watch a model land</title>
+<meta name="claude:search" content="An interactive replay of real training: a small language model learns to land a rocket by writing code. A large rocket descends beside a brain made of 28 slices that takes on color where training changed the model. Scrub the timeline from crashes to landings, click any experiment to watch it fly, and launch all 100 final exam flights at once.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f4edf3;--ink:#24122e;--mid:#6b5475;--line:#d6c4d8;--pale:#e6d6e7;--stain:#a81c82;--deep:#4d1160;--panel:#fffafd;--glow:#ef8fd0;--soft:#fbeef8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:92px}
+h1,h2,h3,p,pre{margin:0}
+h1{font-size:clamp(34px,3.5vw,48px);line-height:1.02;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;font-weight:600;letter-spacing:-.015em;text-wrap:balance;max-width:24ch}
+h2+p{max-width:64ch;margin-top:12px;text-wrap:pretty}
+h3{font-size:20px;font-weight:600;line-height:1.2}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--stain);outline-offset:3px}
+a{color:inherit;text-underline-offset:3px}
+canvas{display:block;width:100%}
+/* hero */
+.hero{position:relative;background:#1d0e27;color:var(--soft)}
+#sky{position:absolute;inset:0;height:100%}
+.hero .w{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,1fr);gap:24px;height:clamp(600px,calc(100vh - 92px),860px);pointer-events:none}
+.hero .w>*{pointer-events:auto}
+.say{padding-top:clamp(24px,4vh,48px)}.say>p{color:#dcc4e2;margin-top:14px;text-wrap:pretty}
+.zone{pointer-events:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:12px}.hero .tabs{font-size:15px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;min-height:44px;color:var(--mid)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--stain);font-weight:600}
+.hero .tabs button,.night .tabs button{color:#cdb4d3}.hero .tabs button[aria-pressed=true],.night .tabs button[aria-pressed=true]{color:#fff;border-color:var(--glow)}
+.live{margin-top:10px}.live b{display:block;font-size:clamp(21px,1.9vw,26px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}.live span{color:#dcc4e2;font-size:15px}
+.mind{padding-top:clamp(16px,3vh,40px)}#brain{height:clamp(200px,31vh,300px);cursor:grab;touch-action:pan-y}#brain:active{cursor:grabbing}
+.mind p{font-size:15px;color:#dcc4e2;max-width:36ch;margin:4px auto 0;text-align:center}
+/* bands */
+.band{padding-block:clamp(44px,6vw,84px)}.lilac{background:var(--pale)}
+.climb{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:26px 36px;margin-top:28px;align-items:start}
+#plot{position:relative;height:380px;touch-action:pan-y}#plot canvas{position:absolute;inset:0;height:100%}#plot input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#plot:focus-within,#cells:focus-within{outline:3px solid var(--stain);outline-offset:4px}
+.sheet{background:var(--panel);border-radius:6px;padding:16px 18px}.sheet p{font-size:15px;color:var(--mid);margin-top:8px}
+#one{height:250px;border-radius:4px;margin-top:12px}#what{min-height:4.5em;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 32px;margin-top:28px}
+.pair canvas{height:300px;border-radius:6px;margin:10px 0 14px}.head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.head b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+pre{font:14px/1.5 "Spline Sans Mono",ui-monospace,monospace;overflow:auto;background:var(--panel);border-radius:6px;padding:14px 0;max-height:430px}
+pre span{display:block;padding:0 16px;white-space:pre;width:max-content;min-width:100%}pre .new{background:#f3c9e4;color:#3b0b4b}
+.night{background:var(--ink);color:var(--soft)}.night h2+p{color:#dcc4e2}
+.key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:30px 0 12px}
+.key b{display:block;font-size:clamp(34px,4.6vw,54px);font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.key span{display:block;font-size:15px;margin-top:7px;line-height:1.25;color:#cdb4d3}.key div:first-child b{color:var(--glow)}
+#cells{position:relative;height:430px;margin-top:14px}#cells canvas{position:absolute;inset:0;height:100%}#cells input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#which{margin-top:12px;color:#dcc4e2;min-height:3em}
+.row{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between}.row .tabs{margin:0}
+.solid{background:var(--soft);color:var(--ink);border:0;border-radius:6px;min-height:44px;padding:0 18px;font-weight:500}
+.limits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 32px;margin-top:30px}
+.limits b{display:block;font-size:clamp(26px,2.8vw,36px);line-height:1.05;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.limits p{color:var(--mid);font-size:16px;margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 32px}.facts b{display:block;font-size:22px;line-height:1.15;font-weight:600}.facts span{color:var(--mid);font-size:15px}.facts p{grid-column:1/-1;color:var(--mid);max-width:75ch;font-size:16px}
+/* timeline */
+#bar{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--soft);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid #4a3156}
+#bar .w{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:20px;align-items:center;height:92px}
+#bar :focus-visible,.hero :focus-visible,.night :focus-visible{outline-color:var(--glow)}
+#play{width:48px;height:48px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;padding:0}
+#bar b{display:block;font-size:26px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}#bar small{font-size:14px;color:#cdb4d3;white-space:nowrap}#sn{min-width:2.4em}
+#track{position:relative;height:76px}#track canvas{position:absolute;inset:0;height:100%}#track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#track:focus-within{outline:3px solid var(--glow);outline-offset:3px}
+@media(max-width:900px){.hero .w{grid-template-columns:minmax(0,1fr);height:auto;gap:0}.zone{height:460px}.mind{padding:20px 0 28px}#brain{height:260px}.climb{grid-template-columns:minmax(0,1fr)}.limits,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}#plot{height:320px}}
+@media(max-width:560px){.pair,.limits{grid-template-columns:minmax(0,1fr)}.key{grid-template-columns:repeat(2,minmax(0,1fr))}#bar .w{gap:12px}#bar b{font-size:20px}#bar small{font-size:13px}pre{font-size:13px;max-height:320px}#cells{height:640px}.pair canvas{height:250px}}
+</style></head><body><main>
+<div class="hero"><canvas id="sky" role="img" aria-label="A rocket flying one of the model’s real programs toward the landing pad"></canvas><div class="w">
+<div class="say"><h1>A language model learning to land a rocket</h1><p>It never touches the controls. It writes a small program, and the program flies. Every flight here is real, at every stage of training.</p>
+<div class="tabs" id="tabs"></div><div class="live"><b id="now">&nbsp;</b><span id="who"></span></div></div>
+<div class="zone" id="zone"></div>
+<div class="mind"><canvas id="brain" role="img" aria-label="A brain built from 28 slices, one for each layer, that gains color as training changes the model"></canvas><p id="cap">Each slice is one of the model’s 28 layers. Color appears only where training really changed it. Drag to turn it.</p></div>
+</div></div>
+<div class="band"><div class="w">
+<h2>Rewards alone got it halfway</h2><p>Gentler, more accurate touchdowns earned more points. An AI agent ran the experiments: change one thing, train for ten minutes, and keep the change only if the test score improved twice. It climbed to about half, and then 26 experiments in a row failed to beat it. Pick any point to watch that version fly.</p>
+<div class="climb"><div id="plot"><canvas id="dots" aria-hidden="true"></canvas><input id="pick" type="range" min="0" value="0" aria-label="Choose an experiment"></div>
+<div class="sheet"><h3 id="xname"></h3><canvas id="one" role="img" aria-label="The chosen experiment flying"></canvas><p id="what"></p></div></div>
+</div></div>
+<div class="lilac band"><div class="w">
+<h2>Then the model improved its own program</h2><p>The original model was shown two of the best programs from training, along with how often they landed and how they failed, and was asked to write a better one. After 12 rounds of that, on practice flights only, it had the program on the right. The highlighted lines are what it changed. Training on eight programs like that one taught the model to write them on its first try.</p>
+<div class="pair" id="grow"></div>
+</div></div>
+<div class="night band"><div class="w">
+<h2>The final exam: 100 new flights</h2><p>No version had ever flown them, and the finished model took the exam once. It wrote eight programs for each flight, and each program was launched three times. Below is the first launch of the first program for every flight, all at the same moment.</p>
+<div class="key" id="key"></div>
+<div class="row"><div class="tabs" id="side" style="margin:0"></div><button class="solid" id="again">Launch again</button></div>
+<div id="cells"><canvas id="hundred" aria-hidden="true"></canvas><input id="cell" type="range" min="0" max="99" value="0" aria-label="Choose an exam flight"></div><p id="which"></p>
+</div></div>
+<div class="band"><div class="w"><h2>What it still can’t do</h2><div class="limits">
+<div><b>433 of 800</b><p>exam programs were exact copies of the eight it trained on. It learned a few excellent programs that work almost anywhere, not how to design a new one for each flight.</p></div>
+<div><b>3 of 100</b><p>exam flights landed less than half the time. The hardest starts are mostly the ones farthest to the side.</p></div>
+<div><b>88%</b><p>landed from 100 m or higher, compared with 95% from below that.</p></div>
+<div><b>One recipe</b><p>Training a second time landed 94% of the test launches, but it learned from the same eight programs. The whole search has been run once.</p></div>
+</div></div></div>
+<div class="lilac band"><div class="w facts">
+<div><b>Qwen2.5-Coder 1.5B</b><span>the open model being trained</span></div>
+<div><b>10 minutes</b><span>of training per experiment, on one laptop</span></div>
+<div><b>2,400 launches</b><span>in the final exam, judged by locked code</span></div>
+<div><b>$0</b><span>spent on computing</span></div>
+<p>How to read the brain: the shape is an illustration, and the color is a measurement. Each of the 3,136 cells is one direction training pushed the model, 16 in each of 7 parts of every layer. The brightest cells were pushed by at least 0.84% of the size of the original weights. It shows where the model changed, not where a skill is stored. Rockets are drawn larger than life.</p>
+<p>This is Part 2. In <a href="../">Part 1, the same model learned to make creatures walk</a>. The code and the full story are <a href="https://github.com/phishnchips007/watch-a-model-learn">on GitHub</a>.</p>
+</div></div>
+</main>
+<div id="bar"><div class="w"><button id="play" aria-label="Pause"></button><div><b id="sn">0</b><small>training steps</small></div>
+<div id="track"><canvas id="curve" aria-hidden="true"></canvas><input id="step" type="range" min="0" value="0" aria-label="Version of the model"></div><div><b id="pr"></b><small>test landings</small></div></div></div>
+<script src="run.js"></script>
+<script>{
+const $=i=>document.getElementById(i),D=window.RUN,DT=.1,EV=D.every,L=28,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,FONT='"Familjen Grotesk",sans-serif';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),pct=v=>Math.round(v*100)+'%',mix=(a,b,f)=>a+(b-a)*f;
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ctx=c=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]};
+const seen=c=>{const q=c.getBoundingClientRect();return q.bottom>0&&q.top<innerHeight-80};
+/* ---- flights: every position came from the real physics ---- */
+const world=f=>f.g>2?'Mars':'Moon',where=f=>`${f.y} m up, ${f.x?Math.abs(f.x)+' m to the '+(f.x<0?'left':'right'):'straight above the pad'}, with ${world(f)}-like gravity`;
+function at(f,time){const last=f.p.length/4-1,st=Math.min(time/DT,f.n),i=clamp(Math.floor(st/EV),0,Math.max(0,last-1)),a=i*4,b=Math.min(i+1,last)*4,from=i*EV,to=i+1>=last?f.n:(i+1)*EV,u=to>from?Math.min(1,(st-from)/(to-from)):1;
+ return{x:mix(f.p[a],f.p[b],u)/10,y:mix(f.p[a+1],f.p[b+1],u)/10,fire:f.p[a+2]/9,vx:f.p[a+3]/10,vy:to>from?(f.p[b+1]-f.p[a+1])/10/((to-from)*DT):0,done:st>=f.n}}
+const ending=r=>!r?'The program crashed':r.ok?'Landed':!r.down?'Never came down':r.drop>5?'Hit the ground hard':r.miss>2?'Missed the pad':r.drop>2?'Came down too fast':'Slid at touchdown';
+/* ---- the rocket, 100 units tall, standing on its feet ---- */
+function rocket(c,x,y,tilt,fire,h,body,lit,flick){c.save();c.translate(x,y);c.rotate(tilt);c.scale(h/100,h/100);
+ if(fire>.05){const f=(24+46*fire)*flick;for(const[w,l,k]of[[13,1,'#f2783c'],[9,.72,'#f7b24a'],[4.5,.42,'#fff3d6']]){c.fillStyle=k;c.beginPath();c.moveTo(-w,-13);c.quadraticCurveTo(-w*.9,f*l*.5,0,f*l);c.quadraticCurveTo(w*.9,f*l*.5,w,-13);c.fill()}}
+ c.fillStyle=lit?'#a81c82':'#7d6288';for(const s of[-1,1]){c.beginPath();c.moveTo(s*14,-44);c.quadraticCurveTo(s*33,-30,s*33,0);c.lineTo(s*25,0);c.quadraticCurveTo(s*24,-13,s*12,-15);c.fill()}
+ c.fillStyle='#3a2147';c.beginPath();c.moveTo(-10,-17);c.lineTo(10,-17);c.lineTo(13,-9);c.lineTo(-13,-9);c.fill();
+ const hull=()=>{c.beginPath();c.moveTo(0,-100);c.bezierCurveTo(20,-84,23,-48,15,-16);c.lineTo(-15,-16);c.bezierCurveTo(-23,-48,-20,-84,0,-100)};
+ hull();c.fillStyle=body;c.fill();c.save();hull();c.clip();c.fillStyle='rgba(77,17,96,.24)';c.beginPath();c.moveTo(4,-102);c.bezierCurveTo(16,-70,12,-40,5,-14);c.lineTo(40,-14);c.lineTo(40,-102);c.fill();c.fillStyle=lit?'#a81c82':'#7d6288';c.fillRect(-30,-104,60,22);c.fillRect(-30,-31,60,5);c.fillStyle='rgba(36,18,46,.25)';c.fillRect(8,-104,30,22);c.restore();
+ c.fillStyle='#3a2147';c.beginPath();c.arc(0,-62,8.4,0,7);c.fill();c.fillStyle='#8fc7e8';c.beginPath();c.arc(0,-62,5.8,0,7);c.fill();c.fillStyle='#e8f6ff';c.beginPath();c.arc(-2,-64,1.9,0,7);c.fill();c.restore()}
+function burst(c,x,y,r,k){c.strokeStyle=k;c.lineCap='round';c.lineWidth=Math.max(1.5,r*.09);c.beginPath();for(let i=0;i<9;i++){const a=Math.PI*(1+i/8);c.moveTo(x+r*.4*Math.cos(a),y+r*.4*Math.sin(a));c.lineTo(x+r*(i%2?1:.75)*Math.cos(a),y+r*(i%2?1:.75)*Math.sin(a))}c.stroke()}
+const LAND={Moon:{sky:['#1a0c24','#43155a','#96408f'],far:'#6f3a80',near:'#a58bb8',top:'#d3c3df',hole:'#b7a2c8'},Mars:{sky:['#240d20','#66203f','#d2705a'],far:'#93394a',near:'#a34a44',top:'#d98468',hole:'#bd6653'}};
+/* ---- a small, fixed view: used for the experiments and the crowds of flights ---- */
+function mini(x,X,Y,W,H,f,r,t,o={}){const g=Math.max(3,H*(o.g||.1)),s=Math.min((H-g-H*.13)/(f.y*1.1),W/2/Math.max(46,Math.abs(f.x)+6)),fx=X+W/2,fy=Y+H-g,w=LAND[world(f)];
+ x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();const done=!r||t/DT>=r.n,win=done&&r&&r.ok;
+ if(o.flat)x.fillStyle=win?'#a81c82':f.g>2?'#4b2037':'#3b2150';else{const q=x.createLinearGradient(0,Y,0,Y+H);w.sky.forEach((k,i)=>q.addColorStop(i/2,k));x.fillStyle=q}x.fillRect(X,Y,W,H);
+ x.fillStyle=o.flat?(win?'#ef8fd0':f.g>2?'#8a4a58':'#6f4d86'):w.top;x.fillRect(X,fy,W,g);x.fillStyle=o.flat?'#fbeef8':'#24122e';{const pw=o.flat?Math.max(4,4*s):Math.max(24,4*s);x.fillRect(fx-pw/2,fy,pw,o.flat?Math.max(1.5,g*.3):5)};
+ const h=o.h||clamp(H*.2,9,46);
+ if(r){const q=at(r,t);x.strokeStyle='rgba(251,238,248,.5)';x.lineWidth=o.flat?1:1.6;x.beginPath();x.moveTo(fx+r.p[0]/10*s,fy-r.p[1]/10*s);for(let i=1;i<r.p.length/4&&i*EV<=t/DT;i++)x.lineTo(fx+r.p[i*4]/10*s,fy-r.p[i*4+1]/10*s);x.lineTo(fx+q.x*s,fy-q.y*s);x.stroke();
+  if(done&&r.down&&r.drop>5)burst(x,fx+q.x*s,fy,h*.6,'#f7b24a');else if(o.flat&&h<16){const px=fx+q.x*s,py=fy-Math.max(0,q.y)*s;if(!done&&q.fire>.05){x.fillStyle='#f7b24a';x.beginPath();x.moveTo(px-h*.13,py);x.lineTo(px,py+h*.5);x.lineTo(px+h*.13,py);x.fill()}x.fillStyle=win||!done?'#fffafd':'#a68bb0';x.beginPath();x.moveTo(px,py-h);x.quadraticCurveTo(px+h*.38,py-h*.5,px+h*.32,py);x.lineTo(px-h*.32,py);x.quadraticCurveTo(px-h*.38,py-h*.5,px,py-h);x.fill()}
+  else rocket(x,fx+q.x*s,fy-Math.max(0,q.y)*s,done?0:clamp(q.vx*.03,-.3,.3),done?0:q.fire,h,'#fffafd',!done||r.ok,1)}
+ else{x.globalAlpha=.55;rocket(x,fx+f.x*s,fy-f.y*s+h*.3,.5,0,h,'#cbb9d2',false,1)}x.restore()}
+const LAG=r=>!r?0:Math.min(r.n*DT,70);
+/* ---- the main flight ---- */
+const N=D.stages.length,STOPS=[...new Set([0,D.stages.findIndex(s=>s.landed>150),N-2,N-1])],stepOf=i=>D.stages[i].step,far=stepOf(N-1);
+let stage=calm?N-1:0,step=stepOf(stage),fl=0,t=0,rest=0,playing=!calm,shownNow='';const run=()=>D.stages[stage].runs[fl];
+const stop=r=>{if(!r)return 0;for(let i=0;i<r.p.length;i+=4)if(Math.abs(r.p[i])>1300||r.p[i+1]>1700)return i/4*EV*DT;return r.n*DT};
+const R=rng(7),STAR=[...Array(150)].map(()=>[R(),R(),R()]),HOLE=[...Array(26)].map(()=>[R()*2-1,R(),R()]),HILL=[...Array(41)].map(()=>R());
+function scene(){const c=$('sky');if(!seen(c))return;const[x,w,h]=ctx(c),z=$('zone').getBoundingClientRect(),o=c.getBoundingClientRect(),bottom=z.bottom-o.top,small=innerWidth<=900,floor=bottom-(small?54:Math.max(64,h*.11)),cx=z.left-o.left+z.width/2,head=small?z.top-o.top+16:46,f=D.dev[fl],r=run(),T=LAND[world(f)],end=stop(r),tt=Math.min(t,end),q=r?at(r,tt):{x:f.x,y:f.y,vx:0,vy:0,fire:0,done:false},over=t>=end;
+ const y=Math.max(.01,q.y),room=floor-head-92,s=Math.min(room*Math.min(1,(y/f.y)**.6)/y,(z.width/2-34)/Math.max(8,Math.abs(q.x)),20),size=82+64*clamp((s-3)/17,0,1);
+ const g=x.createLinearGradient(0,0,0,floor);g.addColorStop(0,T.sky[0]);g.addColorStop(.6,T.sky[1]);g.addColorStop(1,T.sky[2]);x.fillStyle=g;x.fillRect(0,0,w,h);
+ for(const[a,b,k]of STAR){x.globalAlpha=(.25+.6*k)*(1-b*.8);x.fillStyle='#fff';x.beginPath();x.arc(a*w,b*floor*.8,.6+k*1.1,0,7);x.fill()}x.globalAlpha=1;
+ for(const[lift,k,m]of[[.10,T.far,.5],[.045,T.near,1]]){x.fillStyle=k;x.beginPath();x.moveTo(0,floor+4);const n=small?14:40,tall=small?h*.45:h;for(let i=0;i<=n;i++){const v=HILL[(i*(m>.6?3:1)+(m>.6?9:0))%41],px=w/n*i;x.lineTo(px,floor-tall*lift*(.25+v)*(1+.25*(s/20)))}x.lineTo(w,floor+4);x.fill()}
+ x.fillStyle=T.top;x.fillRect(0,floor,w,h-floor);for(const[a,b,k]of HOLE){const px=cx+a*w*(.5+.5*s/20),d=b*b*(bottom-floor-12)+9;if(Math.abs(px-cx)<70)continue;x.fillStyle=T.hole;x.beginPath();x.ellipse(px,floor+d,(8+24*k)*(.6+d/60),(2.5+4*k)*(.6+d/60),0,0,7);x.fill()}
+ const pw=Math.max(34,4*s);x.fillStyle='#24122e';x.beginPath();x.roundRect(cx-pw/2,floor-3,pw,9,3);x.fill();x.fillStyle='#ef8fd0';x.fillRect(cx-pw/2+3,floor-3,pw-6,2.5);
+ if(small&&h>bottom){x.fillStyle='#24122e';x.fillRect(0,bottom,w,h-bottom)}
+ x.save();x.beginPath();x.rect(0,0,w,bottom);x.clip();
+ if(r){x.strokeStyle='rgba(251,238,248,.55)';x.lineWidth=2;x.setLineDash([2,7]);x.lineCap='round';x.beginPath();for(let i=0;i<r.p.length/4&&i*EV<=tt/DT;i++)x.lineTo(cx+r.p[i*4]/10*s,floor-3-r.p[i*4+1]/10*s-size*.3);x.stroke();x.setLineDash([])}
+ const px=cx+q.x*s,py=floor-3-y*s,hard=over&&r&&r.down&&r.drop>5;
+ if(r&&!over&&q.fire>.05&&y*s<70){x.fillStyle='rgba(251,238,248,.35)';for(let i=-3;i<=3;i++){const k=(t*3+i*i*.37)%1;x.globalAlpha=(1-k)*(1-y*s/70);x.beginPath();x.ellipse(px+i*(14+36*k),floor-2,9+15*k,4+7*k,0,0,7);x.fill()}x.globalAlpha=1}
+ if(over&&r&&r.ok){const k=x.createRadialGradient(px,floor,0,px,floor,size*1.7);k.addColorStop(0,'rgba(255,190,232,.65)');k.addColorStop(1,'rgba(255,190,232,0)');x.fillStyle=k;x.fillRect(px-size*2,floor-size*2,size*4,size*2)}
+ if(hard){burst(x,px,floor-2,size*.75,'#f7b24a');rocket(x,px+6,floor+4,1.15,0,size*.8,'#a893b0',false,1)}
+ else rocket(x,px,py,!r?.35:over&&r.down?0:clamp(q.vx*.035,-.35,.35),over?0:q.fire,size,r?'#fffafd':'#b7a3bf',!!r&&(!over||r.ok),playing?.85+.3*Math.random():1);x.restore();
+ const word=over?ending(r):`${Math.max(0,q.y).toFixed(0)} m up, ${Math.abs(q.vy)<.5?'hovering':(q.vy<0?'falling':'climbing')+' at '+Math.abs(q.vy).toFixed(0)+' m/s'}`;if(word!==shownNow){shownNow=word;$('now').textContent=word}}
+/* ---- brain: how far training pushed each part, measured from the saved weights ---- */
+const BS=D.brain.steps,BC=Uint8Array.from(atob(D.brain.cells),c=>c.charCodeAt(0)),CELLS=L*112,lit=new Float32Array(CELLS),lead=new Float32Array(L);
+const weigh=()=>{let i=BS.findIndex(v=>v>step);i=i<0?BS.length-2:Math.max(0,i-1);const f=(step-BS[i])/(BS[i+1]-BS[i]);for(let c=0;c<CELLS;c++)lit[c]=mix(BC[i*CELLS+c],BC[(i+1)*CELLS+c],f)/255;for(let l=0;l<L;l++){let k=0;for(let m=0;m<7;m++)k+=lit[(l*7+m)*16];lead[l]=k/7}};
+const G=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
+function rim(a,th,inset){const q=Math.abs(th),e=p=>Math.sqrt(Math.max(0,1-Math.abs(a)**p)),top=.8*e(3.1)*(1-.1*G(a,.95,.5)),bot=.33*e(5)+.24*G(a,.22,.3)+.36*G(a,-.64,.17),wid=.7*e(3.1)*(1-.13*a),back=G(a,-.62,.22)*(q>2?1:0);
+ let f=1+.055*Math.sin(9*q+4*Math.sin(4*a)+(th>0?.4:0))+.034*Math.sin(17*q-9*a+1)+.03*back*Math.sin(34*q);f*=1-inset;let x=Math.sin(th)*wid*f,c=Math.cos(th),y=(c>0?c*top:c*bot)*f;x*=1-.17*G(q,1.78,.13)*G(a,.25,.6);y-=.3*top*G(q,0,.14);y+=.13*bot*G(q,Math.PI,.2);return[x,y]}
+const br=rng(11),SL=[...Array(L)].map((_,l)=>{const a=.93-1.88*l/(L-1),path=[...Array(110)].map((_,i)=>rim(a,(i/110*2-1)*Math.PI,0)),cells=[];for(let m=0;m<7;m++)for(let k=0;k<16;k++){const sd=k%2?1:-1,j=k>>1,[x,y]=rim(a,sd*(.2+(m+((j%4)+.5)/4.6)*(Math.PI-.36)/7),.1+.13*(j>>2)+br()*.03);cells.push({x,y,i:(l*7+m)*16+k})}return{a,path,cells}});
+const RAMP=[[121,88,138],[190,52,150],[239,143,208],[255,232,247]],col=(v,al)=>{v=clamp(v,0,.999)*3;const i=v|0;return`rgba(${RAMP[i].map((n,j)=>Math.round(mix(n,RAMP[i+1][j],v-i)))},${al})`};
+let yaw=.56,turned=false,drag=null,idle=0;
+function brain(){const c=$('brain');if(!seen(c))return;const[x,w,h]=ctx(c);if(!turned)yaw=.56+.3*Math.sin(idle*.35);const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(.2),sp=Math.sin(.2),k=Math.min(w/2.75,h/1.72),P=(a,u,v)=>{const p=a*1.24,rx=p*cy-u*sy,rz=p*sy+u*cy;return[w/2+rx*k,h*.52-(v*cp-rz*sp)*k]};
+ for(const l of[...SL.keys()].sort((p,q)=>(SL[p].a-SL[q].a)*(sy>=0?1:-1))){const s=SL[l],v=lead[l];x.beginPath();s.path.forEach((p,i)=>x[i?'lineTo':'moveTo'](...P(s.a,p[0],p[1])));x.closePath();x.fillStyle='rgba(43,20,58,.72)';x.fill();x.fillStyle=col(v*.8,.05+.25*v);x.fill();x.strokeStyle=col(.1+v*.85,.9);x.lineWidth=1.1;x.stroke();
+  for(const q of s.cells){const u=lit[q.i],p=P(s.a,q.x,q.y);x.fillStyle=u<.03?'rgba(160,130,172,.4)':col(.25+u*.75,.95);x.beginPath();x.arc(p[0],p[1],(.0055+.0145*u)*k,0,7);x.fill()}}}
+$('brain').onpointerdown=e=>{drag=[e.clientX,yaw];e.target.setPointerCapture(e.pointerId)};$('brain').onpointermove=e=>{if(drag){yaw=drag[1]+(e.clientX-drag[0])*.008;turned=true}};$('brain').onpointerup=$('brain').onpointercancel=()=>drag=null;
+/* ---- timeline ---- */
+const frac=i=>D.stages[i].landed/576;
+function curve(){const[x,w,h]=ctx($('curve')),X=s=>8+s/far*(w-16),Y=v=>h-14-v*(h-28),path=()=>{x.beginPath();D.stages.forEach((s,i)=>x.lineTo(X(s.step),Y(frac(i))));x.stroke()};x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#6d4f79';path();x.save();x.beginPath();x.rect(0,0,X(step),h);x.clip();x.lineWidth=4;x.strokeStyle='#ef8fd0';path();x.restore();
+ D.stages.forEach((s,i)=>{x.fillStyle=s.step<=step?'#ef8fd0':'#6d4f79';x.beginPath();x.arc(X(s.step),Y(frac(i)),3.5,0,7);x.fill()});let i=D.stages.findIndex(s=>s.step>=step);i=Math.max(1,i);const a=D.stages[i-1],b=D.stages[i],f=(step-a.step)/(b.step-a.step);x.fillStyle='#fbeef8';x.beginPath();x.arc(X(step),Y(mix(frac(i-1),frac(i),f)),8,0,7);x.fill()}
+function sync(){weigh();curve();$('sn').textContent=Math.round(step);$('pr').textContent=pct(frac(stage));$('step').value=stage;$('step').setAttribute('aria-valuetext',`${stepOf(stage)} training steps, ${pct(frac(stage))} of test launches landed`);
+ $('who').textContent=(stage?`After ${stepOf(stage)} training steps`:'Before training')+', the middle one of 8 programs. '+(f=>`Starts ${f.y} m up and ${Math.abs(f.x)} m to the ${f.x<0?'left':'right'}.`)(D.dev[fl]);
+ $('tabs').innerHTML=D.dev.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===fl}">${world(f)}, ${f.y} m</button>`).join('')}
+const icon=()=>{$('play').innerHTML=playing?'<svg width="18" height="18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="currentColor"/></svg>':'<svg width="18" height="18"><path d="M4 1l13 8-13 8z" fill="currentColor"/></svg>';$('play').setAttribute('aria-label',playing?'Pause':'Play')};
+const fresh=()=>{t=calm?1e4:0;rest=0};
+$('step').max=N-1;$('step').oninput=e=>{stage=+e.target.value;playing=!calm;auto=false;fresh();icon();sync()};
+$('play').onclick=()=>{playing=!playing;if(playing&&!auto){auto=true;if(stage===N-1){stage=0;step=0}fresh()}icon();sync()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;fl=+b.dataset.i;fresh();sync();$('tabs').children[fl].focus()};
+let auto=!calm;
+/* ---- every experiment ---- */
+const LG=D.log,best=[];LG.forEach((l,i)=>{if(l.kept)best.push(i)});let xs=LG.length-2,xt=0;$('pick').max=LG.length-1;
+const PL=44,Xl=(i,w)=>PL+12+i/(LG.length-1)*(w-PL-26),Yl=(v,h)=>h-34-v/576*(h-54);
+function dots(){const[x,w,h]=ctx($('dots'));x.font='14px '+FONT;x.textBaseline='middle';for(const m of[0,.25,.5,.75,1]){x.fillStyle=m?'#dcc6de':'#8d7596';x.fillRect(PL,Yl(m*576,h)-.5,w-PL,1);x.fillStyle='#6b5475';x.textAlign='right';x.fillText(pct(m),PL-8,Yl(m*576,h))}
+ x.textAlign='left';x.fillText('test launches landed, experiment by experiment',PL,h-11);x.strokeStyle='#a81c82';x.lineWidth=3;x.lineJoin='round';x.beginPath();let last=0;best.forEach((i,k)=>{const y=Yl(LG[i].landed,h);k?(x.lineTo(Xl(i,w),Yl(last,h)),x.lineTo(Xl(i,w),y)):x.moveTo(Xl(i,w),y);last=LG[i].landed});x.lineTo(Xl(LG.length-1,w),Yl(last,h));x.stroke();
+ LG.forEach((l,i)=>{const on=i===xs;x.fillStyle=on?'#24122e':l.kept?'#a81c82':'#b98ac0';x.beginPath();x.arc(Xl(i,w),Yl(l.landed,h),on?8:l.kept?5.5:3.6,0,7);x.fill()});
+ const l=LG[xs],n=xs>=LG.length-1?'The repeat':xs===LG.length-2?'The breakthrough':xs===LG.length-3?'A failed first attempt':xs?'Experiment '+xs:'The starting recipe';$('xname').textContent=`${n}: ${pct(l.landed/576)} landed`;const why2=(xs===LG.length-2?'The original model improved programs from training for 12 rounds. The best version then trained directly on the 8 that held up on fresh practice launches':l.what).replace(/\s*\((?=[^)]*(landing|twice|score))[^)]*\)/g,'').trim();$('what').textContent=`${l.kept?'Kept':xs===LG.length-1?'Confirmed the win':'Discarded'}. ${why2[0].toUpperCase()+why2.slice(1)}${/[.!?]$/.test(why2)?'':'.'}`;$('pick').value=xs;$('pick').setAttribute('aria-valuetext',$('xname').textContent)}
+$('pick').oninput=e=>{xs=+e.target.value;xt=0;dots()};
+$('plot').onpointerdown=e=>{e.preventDefault();$('pick').focus({preventScroll:true});const el=e.currentTarget,move=v=>{const q=el.getBoundingClientRect(),px=v.clientX-q.left,py=v.clientY-q.top;let n=0,d=1e9;LG.forEach((l,i)=>{const k=Math.abs(Xl(i,q.width)-px)+.25*Math.abs(Yl(l.landed,q.height)-py);if(k<d){d=k;n=i}});if(n!==xs){xs=n;xt=0;dots()}};move(e);el.setPointerCapture(e.pointerId);el.onpointermove=move;el.onpointerup=el.onpointercancel=()=>el.onpointermove=null};
+/* ---- before and after improving its own program ---- */
+const A=D.grow.map(g=>g.code.split('\n')),same=(a,b)=>{const M=[...Array(a.length+1)].map(()=>new Uint16Array(b.length+1));for(let i=a.length;i--;)for(let j=b.length;j--;)M[i][j]=a[i]===b[j]?M[i+1][j+1]+1:Math.max(M[i+1][j],M[i][j+1]);const keep=new Set;let i=0,j=0;while(i<a.length&&j<b.length)a[i]===b[j]?(keep.add(j),i++,j++):M[i+1][j]>=M[i][j+1]?i++:j++;return keep},kept=same(...A);
+$('grow').innerHTML=D.grow.map((g,i)=>`<section><div class="head"><h3>${i?'After 12 rounds':'Its earlier program'}</h3><b></b></div><canvas role="img" aria-label="One launch on each of the 48 practice flights"></canvas><pre tabindex="0"></pre></section>`).join('');
+const GR=[...$('grow').children];GR.forEach((s,i)=>s.querySelector('pre').append(...A[i].map((l,j)=>{const e=document.createElement('span');e.textContent=l||' ';if(i&&l.trim()&&!kept.has(j))e.className='new';return e})));
+function crowd(c,F,runs,tm,cols,pick){if(!seen(c))return;const[x,w,h]=ctx(c),rows=Math.ceil(F.length/cols),gap=w<500?2:3,cw=(w-gap*(cols-1))/cols,ch=(h-gap*(rows-1))/rows;F.forEach((f,i)=>{const X=(i%cols)*(cw+gap),Y=(i/cols|0)*(ch+gap);mini(x,X,Y,cw,ch,f,runs[i],tm,{flat:1,h:clamp(ch*.2,9,15)});if(i===pick){x.strokeStyle='#fff';x.lineWidth=2.5;x.strokeRect(X+1.2,Y+1.2,cw-2.4,ch-2.4)}})}
+const down=(runs,tm)=>runs.filter(r=>r&&r.ok&&tm/DT>=r.n).length;
+/* ---- the exam ---- */
+const E=D.exam;let side=1,et=0,ep=0,said='';const cols=()=>$('cells').clientWidth<620?10:20;
+$('key').innerHTML=[[pct(E.landed[1]/2400),`of launches landed: ${E.landed[1].toLocaleString('en-US')} of 2,400`],[pct(E.landed[0]/2400),`before training: ${E.landed[0].toLocaleString('en-US')} of 2,400`],[E.by[1].filter(Boolean).length,'of 100 flights landed at least once'],[E.by[1].filter(n=>n===24).length,'flights landed all 24 launches']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+function exam(){$('side').innerHTML=['Before training','After training'].map((n,i)=>`<button data-i="${i}" aria-pressed="${i===side}">${n}</button>`).join('');said='';$('cell').value=ep}
+$('side').onclick=e=>{const b=e.target.closest('button');if(!b)return;side=+b.dataset.i;et=0;exam();$('side').children[side].focus()};$('again').onclick=()=>et=0;$('cell').oninput=e=>{ep=+e.target.value};
+$('cells').onpointerdown=e=>{e.preventDefault();const q=e.currentTarget.getBoundingClientRect(),c=cols();ep=clamp(Math.floor((e.clientY-q.top)/q.height*(100/c))*c+Math.floor((e.clientX-q.left)/q.width*c),0,99);$('cell').value=ep;$('cell').focus({preventScroll:true})};
+/* ---- clock ---- */
+let t0=0,gt=0;const SP=6;
+function draw(){scene();brain();const l=LG[xs];if(seen($('one'))){const[x,w,h]=ctx($('one'));mini(x,0,0,w,h,D.dev[0],l.run,xt,{g:.12})}
+ GR.forEach((s,i)=>{const c=s.querySelector('canvas');crowd(c,D.practice,D.grow[i].runs,gt,8);const v=down(D.grow[i].runs,gt)+' of 48 landed',b=s.querySelector('b');if(b.textContent!==v)b.textContent=v});
+ crowd($('hundred'),E.flights,E.runs[side],et,cols(),ep);const v=`${down(E.runs[side],et)} of 100 landed on this launch. Flight ${ep+1} starts ${where(E.flights[ep])}. ${side?'After':'Before'} training, ${E.by[side][ep]} of its 24 launches landed.`;if(v!==said){said=v;$('which').textContent=v}}
+function loop(now){const dt=Math.min(.06,(now-t0)/1000||0);t0=now;if(!calm){idle+=dt;const r=run(),end=stop(r),goal=stepOf(stage);
+ if(playing){if(step!==goal){const d=(goal-step),m=Math.max(40,far*.7)*dt;step=Math.abs(d)<=m?goal:step+Math.sign(d)*m;weigh();curve();$('sn').textContent=Math.round(step)}
+  if(t<end)t+=dt*Math.max(4,end/9)*(end-t<4&&r&&r.down?.45:1);else{t=Math.max(t,end);rest+=dt;if(rest>2.4){const k=STOPS.find(i=>i>stage);if(auto&&k!=null)stage=k;else if(auto)fl=(fl+1)%D.dev.length;fresh();sync()}}}
+ const l=LG[xs].run;if(seen($('one'))){xt+=dt*SP;if(xt>LAG(l)+12)xt=0}if(seen(GR[0])){gt+=dt*SP;if(gt>Math.max(...D.grow.flatMap(g=>g.runs.map(LAG)))+20)gt=0}if(seen($('hundred')))et+=dt*SP}
+ draw();requestAnimationFrame(loop)}
+if(calm)t=xt=gt=et=1e4;const again=()=>{curve();dots();draw()};const ro=new ResizeObserver(again);['curve','dots','sky'].forEach(i=>ro.observe($(i)));document.fonts?.ready.then(again);icon();sync();exam();dots();requestAnimationFrame(loop);
+}</script></body></html>
