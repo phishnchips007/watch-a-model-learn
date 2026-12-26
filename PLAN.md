@@ -220,15 +220,15 @@ Fix the settings and final step in advance. Exam results over time are filled in
                                                                            |
                                                               run.js -> the page
 
-| File | Purpose | Who writes it |
-|---|---|---|
-| `walk/world.py`, `walk/check.py` | Bodies, physics, and proof that the bodies can walk | Claude, first version done |
-| `draw/sandbox.py` | Run answers safely, return only numbers | Claude, first version done; you try to break it |
-| `walk/probe.py`, `walk/replay.py` | Score the untrained model, show the walks | Claude, first version done |
-| `walk/reward.py`, `walk/test_reward.py` | Turn a walk into a score, and test that score | Claude, first version done; **you own the knobs** |
-| `walk/train.py`, `walk/sets.py` | GRPO loop, settings, and separate training, development and exam bodies | Claude, first version done; **you own the settings** |
-| `evaluate.py` | Distance, before/after comparison, uncertainty | **You**, from a skeleton |
-| `export.py` | Turn logs and adapters into `run.js` | Claude |
+| File | Purpose |
+|---|---|
+| `walk/world.py`, `walk/check.py` | Bodies, physics, and proof that the bodies can walk |
+| `draw/sandbox.py` | Run answers safely, return only numbers |
+| `walk/probe.py`, `walk/replay.py` | Score the untrained model, show the walks |
+| `walk/reward.py`, `walk/test_reward.py` | Turn a walk into a score, and test that score |
+| `walk/train.py`, `walk/sets.py` | GRPO loop, settings, and separate training, development and exam bodies |
+| `evaluate.py` | Distance, before/after comparison, uncertainty |
+| `export.py` | Turn logs and adapters into `run.js` |
 
 ## The day
 
